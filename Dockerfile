@@ -28,7 +28,7 @@ RUN setcap cap_net_raw,cap_net_admin+eip /usr/bin/nmap
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip3 install -r requirements.txt --break-system-packages
+RUN pip3 install -r requirements.txt --break-system-packages --ignore-installed
 
 COPY . .
 

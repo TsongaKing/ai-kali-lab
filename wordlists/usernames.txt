@@ -1,0 +1,7 @@
+admin
+administrator
+root
+user
+dvwa
+test
+guest
