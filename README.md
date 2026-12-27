@@ -80,28 +80,44 @@ kali-lab will show as running under Settings - Developer. You can now ask Claude
 
 ## Available Tools
 
-| Tool | Description |
-|------|-------------|
-| nmap_scan | Network and port scanning |
-| nikto_scan | Web server vulnerability scanning |
-| dirb_scan | Directory and file enumeration |
-| sqlmap_scan | SQL injection detection |
-| whatweb_scan | Web technology fingerprinting |
-| wafw00f_scan | WAF detection |
-| hydra_bruteforce | Password brute forcing |
+All parameters after `target` are optional. `target` may be a bare host
+(e.g. `dvwa`) or an `http://` URL; it must resolve to an approved target.
+
+| Tool | Signature | Description |
+|------|-----------|-------------|
+| nmap_scan | `(target, port=None)` | Network/port scan. With `port`, probes that one port (`-p`); otherwise a fast scan (`-F`) |
+| nikto_scan | `(target, port=None)` | Web server vulnerability scan |
+| dirb_scan | `(target, port=None, path='')` | Directory/file enumeration under an optional base `path` |
+| sqlmap_scan | `(target, port=None, path='', cookie='')` | SQL injection test. Pass `path` with the query string (e.g. `/vulnerabilities/sqli/?id=1&Submit=Submit`) and a `cookie` (e.g. `PHPSESSID=...; security=low`) for authenticated pages |
+| whatweb_scan | `(target, port=None, path='')` | Web technology fingerprinting |
+| wafw00f_scan | `(target, port=None)` | WAF detection |
+| hydra_bruteforce | `(target, service, port=None, username='', userlist=False)` | Credential test against `ssh`, `ftp` or `http-get`. Uses the repo's lab wordlists; set `username` for a single login, or `userlist=True` to try `wordlists/usernames.txt`. Stops on the first valid pair |
+
+Each tool returns a structured block: the exact command run, `exit_code`,
+`timed_out`, `duration_s`, and the separated `stdout` / `stderr`.
+
+### Wordlists
+
+`hydra_bruteforce` reads small lab lists shipped in the image:
+
+- `wordlists/usernames.txt`
+- `wordlists/passwords.txt`
 
 ## Approved Targets
 
-All tools are restricted to this whitelist only:
+All tools are restricted to this whitelist only (in `ALLOWED_TARGETS`). Prefer
+docker-compose service names, which are resolved by Docker DNS on the lab
+network and do not change when containers restart:
 
 - scanme.nmap.org (Nmap official test server)
 - localhost / 127.0.0.1
-- 172.18.0.3 (DVWA container)
+- dvwa (DVWA container), db (MariaDB), mcp-server
+- 172.18.0.3, 192.168.68.109 (legacy IPs)
 
-To add your own lab target, add its IP to ALLOWED_TARGETS in mcp_server.py and copy to the container:
+To add your own lab target, add its hostname or IP to ALLOWED_TARGETS in
+mcp_server.py, then rebuild so the change is baked into the image:
 
-docker cp mcp_server.py ai-kali-lab-mcp-server-1:/app/mcp_server.py
-docker-compose restart mcp-server
+docker-compose up --build -d
 
 ## Project Structure
 
