@@ -5,6 +5,7 @@ import os
 import re
 import time
 import urllib.parse
+from typing import Optional
 
 logging.basicConfig(
     filename='/app/lab.log',
@@ -20,7 +21,6 @@ ALLOWED_TARGETS = [
     '127.0.0.1',
     'dvwa',
     'db',
-    'honeypot',
     'mcp-server',
     '172.18.0.3',
     '192.168.68.109',
@@ -142,7 +142,7 @@ async def run_command(cmd, timeout=120):
 
 
 @mcp.tool()
-async def nmap_scan(target: str, port: int = None) -> str:
+async def nmap_scan(target: str, port: Optional[int] = None) -> str:
     """Fast nmap scan of a target. Optional single port to probe."""
     try:
         host = _parse_host(target)
@@ -160,7 +160,7 @@ async def nmap_scan(target: str, port: int = None) -> str:
 
 
 @mcp.tool()
-async def nikto_scan(target: str, port: int = None) -> str:
+async def nikto_scan(target: str, port: Optional[int] = None) -> str:
     """Nikto web server vulnerability scan."""
     try:
         host, url = _build_url(target, port)
@@ -174,7 +174,8 @@ async def nikto_scan(target: str, port: int = None) -> str:
 
 
 @mcp.tool()
-async def dirb_scan(target: str, port: int = None, path: str = '') -> str:
+async def dirb_scan(target: str, port: Optional[int] = None,
+                    path: str = '') -> str:
     """Dirb directory/file brute force against an optional base path."""
     try:
         host, url = _build_url(target, port, path)
@@ -188,7 +189,7 @@ async def dirb_scan(target: str, port: int = None, path: str = '') -> str:
 
 
 @mcp.tool()
-async def sqlmap_scan(target: str, port: int = None, path: str = '',
+async def sqlmap_scan(target: str, port: Optional[int] = None, path: str = '',
                       cookie: str = '') -> str:
     """sqlmap injection test. Pass path with the query string to test,
     e.g. path='/vulnerabilities/sqli/?id=1&Submit=Submit', and a session
@@ -210,7 +211,8 @@ async def sqlmap_scan(target: str, port: int = None, path: str = '',
 
 
 @mcp.tool()
-async def whatweb_scan(target: str, port: int = None, path: str = '') -> str:
+async def whatweb_scan(target: str, port: Optional[int] = None,
+                       path: str = '') -> str:
     """WhatWeb technology fingerprinting."""
     try:
         host, url = _build_url(target, port, path)
@@ -224,7 +226,7 @@ async def whatweb_scan(target: str, port: int = None, path: str = '') -> str:
 
 
 @mcp.tool()
-async def wafw00f_scan(target: str, port: int = None) -> str:
+async def wafw00f_scan(target: str, port: Optional[int] = None) -> str:
     """WAF detection with wafw00f."""
     try:
         host, url = _build_url(target, port)
@@ -238,7 +240,8 @@ async def wafw00f_scan(target: str, port: int = None) -> str:
 
 
 @mcp.tool()
-async def hydra_bruteforce(target: str, service: str, port: int = None,
+async def hydra_bruteforce(target: str, service: str,
+                           port: Optional[int] = None,
                            username: str = '', userlist: bool = False) -> str:
     """Hydra credential test against ssh, ftp or http-get.
 
